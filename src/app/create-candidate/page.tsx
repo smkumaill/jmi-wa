@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Provider, useSelector, useDispatch } from 'react-redux';
 import { store, type RootState, type AppDispatch } from '../store';
-import { fetchDuplicationCandidates, fetchCandidateFullDetails, saveCandidateProfile, fetchSkills } from '../candidatesSlice';
+import { fetchAllCandidates, fetchCandidateFullDetails, saveCandidateProfile } from '../candidatesSlice';
 import type { Candidate } from '../CandidateTable';
 
 interface Skill {
@@ -64,16 +64,16 @@ interface CandidateForm {
 function CreateCandidate() {
   const dispatch = useDispatch<AppDispatch>();
   const candidatesState = useSelector((state: RootState) => state.candidates);
-  const { selectedCandidateDetails, loadingDetails, detailsError, saving, saveError, saveSuccess, skills, skillsLoading, skillsError, duplicationCandidates, duplicationLoading, duplicationError } = candidatesState;
+  const { selectedCandidateDetails, loadingDetails, detailsError, saving, saveError, saveSuccess } = candidatesState;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
-  // Load existing candidates for duplication on component mount
+  // Load existing candidates on component mount
   useEffect(() => {
-    if (duplicationCandidates.length === 0) {
-      // Fetch candidates specifically for duplication from the detailed API endpoint
-      dispatch(fetchDuplicationCandidates());
+    if (candidatesState.candidates.length === 0) {
+      // Fetch all candidates from the detailed API endpoint
+      dispatch(fetchAllCandidates());
     }
-  }, [dispatch, duplicationCandidates.length]);
+  }, [dispatch, candidatesState.candidates.length]);
 
   // Watch for successful candidate details fetch
   useEffect(() => {
@@ -160,11 +160,6 @@ function CreateCandidate() {
         i === index ? { ...area, [field]: value } : area
       )
     }));
-    
-    // Fetch skills when professional discipline is set
-    if (field === 'professional_discipline' && typeof value === 'string' && value) {
-      dispatch(fetchSkills(value));
-    }
   };
 
   const addSkill = (expertiseIndex: number) => {
@@ -174,12 +169,6 @@ function CreateCandidate() {
         i === expertiseIndex ? { ...area, skills: [...area.skills, { name: '' }] } : area
       )
     }));
-    
-    // Fetch skills based on the current professional discipline
-    const currentArea = formData.areas_of_expertise[expertiseIndex];
-    if (currentArea && currentArea.professional_discipline) {
-      dispatch(fetchSkills(currentArea.professional_discipline));
-    }
   };
 
   const removeSkill = (expertiseIndex: number, skillIndex: number) => {
@@ -437,7 +426,7 @@ function CreateCandidate() {
         </div>
         
         <div className="p-4 h-full overflow-y-auto">
-          {duplicationLoading && (
+          {candidatesState.loading && (
             <div className="flex items-center justify-center py-8">
               <span className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 dark:border-white mr-2"></span>
               <span>Loading candidates...</span>
@@ -457,20 +446,20 @@ function CreateCandidate() {
             </div>
           )}
           
-          {duplicationError && (
+          {candidatesState.error && (
             <div className="text-red-500 text-center py-4">
-              Error: {duplicationError}
+              Error: {candidatesState.error}
             </div>
           )}
           
-          {duplicationCandidates.length === 0 && !duplicationLoading && (
+          {candidatesState.candidates.length === 0 && !candidatesState.loading && (
             <div className="text-gray-500 text-center py-8">
               No candidates found
             </div>
           )}
           
           <div className="space-y-3">
-            {duplicationCandidates.map((candidate, index) => {
+            {candidatesState.candidates.map((candidate, index) => {
               const candidateName = candidate.name || candidate.full_name || '';
               const candidateSkills = candidate.key_skills || Object.values(candidate.mustHave || {}).flat();
               
@@ -653,18 +642,14 @@ function CreateCandidate() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-sm font-medium mb-2">Professional Discipline</label>
-                    <select
+                    <input
+                      type="text"
                       value={area.professional_discipline}
                       onChange={(e) => updateAreaOfExpertise(index, 'professional_discipline', e.target.value)}
                       className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      placeholder="e.g., Marketing"
                       required
-                    >
-                      <option value="">Select a discipline</option>
-                      <option value="Communication">Communication</option>
-                      <option value="Sales">Sales</option>
-                      <option value="Marketing Communication">Marketing Communication</option>
-                      <option value="Marketing">Marketing</option>
-                    </select>
+                    />
                   </div>
                   <div>
                     <label className="block text-sm font-medium mb-2">Years of Experience in This Area</label>
@@ -703,61 +688,33 @@ function CreateCandidate() {
                 {/* Skills */}
                 <div className="mb-4">
                   <div className="flex justify-between items-center mb-2">
-                    <label className="block text-sm font-medium">
-                      Skills 
-                      {skillsLoading && <span className="text-sm text-gray-500 ml-2">(Loading skills...)</span>}
-                      {skillsError && <span className="text-sm text-red-500 ml-2">(Error loading skills)</span>}
-                    </label>
+                    <label className="block text-sm font-medium">Skills</label>
                     <button
                       type="button"
                       onClick={() => addSkill(index)}
-                      className="px-2 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
-                      disabled={skillsLoading || !area.professional_discipline}
-                      title={!area.professional_discipline ? "Select a professional discipline first" : ""}
+                      className="px-2 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600"
                     >
                       Add Skill
                     </button>
                   </div>
-                  {area.skills.map((skill, skillIndex) => {
-                    // Create a combined list of available skills and current skill (if not in the list)
-                    const availableSkills = [...skills];
-                    if (skill.name && !availableSkills.includes(skill.name)) {
-                      availableSkills.unshift(skill.name); // Add current skill to the beginning
-                    }
-                    
-                    // Remove duplicates to prevent duplicate keys
-                    const uniqueSkills = [...new Set(availableSkills)];
-                    
-                    const hasNoDiscipline = !area.professional_discipline;
-                    
-                    return (
-                      <div key={skillIndex} className="flex gap-2 mb-2">
-                        <select
-                          value={skill.name}
-                          onChange={(e) => updateSkill(index, skillIndex, e.target.value)}
-                          className="flex-1 p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
-                          required
-                          disabled={hasNoDiscipline}
-                        >
-                          <option value="">
-                            {hasNoDiscipline ? "Select professional discipline first" : "Select a skill"}
-                          </option>
-                          {uniqueSkills.map((skillOption, optionIndex) => (
-                            <option key={`skill-${skillIndex}-${optionIndex}`} value={skillOption}>
-                              {skillOption}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          onClick={() => removeSkill(index, skillIndex)}
-                          className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    );
-                  })}
+                  {area.skills.map((skill, skillIndex) => (
+                    <div key={skillIndex} className="flex gap-2 mb-2">
+                      <input
+                        type="text"
+                        value={skill.name}
+                        onChange={(e) => updateSkill(index, skillIndex, e.target.value)}
+                        className="flex-1 p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                        placeholder="e.g., Customer Retention"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeSkill(index, skillIndex)}
+                        className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
                 </div>
 
                 {/* Companies */}

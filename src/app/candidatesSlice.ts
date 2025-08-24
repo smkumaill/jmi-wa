@@ -11,12 +11,6 @@ export interface CandidatesState {
   saving: boolean;
   saveError: string | null;
   saveSuccess: boolean;
-  skills: string[];
-  skillsLoading: boolean;
-  skillsError: string | null;
-  duplicationCandidates: Candidate[];
-  duplicationLoading: boolean;
-  duplicationError: string | null;
 }
 
 export interface CandidateSearchParams {
@@ -42,12 +36,6 @@ const initialState: CandidatesState = {
   saving: false,
   saveError: null,
   saveSuccess: false,
-  skills: [],
-  skillsLoading: false,
-  skillsError: null,
-  duplicationCandidates: [],
-  duplicationLoading: false,
-  duplicationError: null,
 };
 
 export const fetchCandidates = createAsyncThunk(
@@ -66,17 +54,17 @@ export const fetchCandidates = createAsyncThunk(
   }
 );
 
-export const fetchDuplicationCandidates = createAsyncThunk(
-  'candidates/fetchDuplicationCandidates',
+export const fetchAllCandidates = createAsyncThunk(
+  'candidates/fetchAllCandidates',
   async () => {
-    console.log('Fetching candidates for duplication from detailed endpoint');
+    console.log('Fetching all candidates from detailed endpoint');
     const response = await fetch('http://localhost:8000/api/v1/candidates/detailed', {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' },
     });
-    if (!response.ok) throw new Error('Failed to fetch duplication candidates');
+    if (!response.ok) throw new Error('Failed to fetch all candidates');
     const data = await response.json();
-    console.log('Received duplication candidates:', data);
+    console.log('Received all candidates:', data);
     return data;
   }
 );
@@ -112,21 +100,6 @@ export const saveCandidateProfile = createAsyncThunk(
   }
 );
 
-export const fetchSkills = createAsyncThunk(
-  'candidates/fetchSkills',
-  async (type: string) => {
-    console.log('Fetching skills for type:', type);
-    const response = await fetch(`http://localhost:8000/api/v1/options/skills/${type}`, {
-      method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!response.ok) throw new Error('Failed to fetch skills');
-    const data = await response.json();
-    console.log('Received skills:', data);
-    return data;
-  }
-);
-
 const candidatesSlice = createSlice({
   name: 'candidates',
   initialState,
@@ -147,18 +120,18 @@ const candidatesSlice = createSlice({
         state.error = action.error.message || 'Failed to fetch candidates';
         state.candidates = [];
       })
-      .addCase(fetchDuplicationCandidates.pending, (state) => {
-        state.duplicationLoading = true;
-        state.duplicationError = null;
+      .addCase(fetchAllCandidates.pending, (state) => {
+        state.loading = true;
+        state.error = null;
       })
-      .addCase(fetchDuplicationCandidates.fulfilled, (state, action) => {
-        state.duplicationLoading = false;
-        state.duplicationCandidates = action.payload;
+      .addCase(fetchAllCandidates.fulfilled, (state, action) => {
+        state.loading = false;
+        state.candidates = action.payload;
       })
-      .addCase(fetchDuplicationCandidates.rejected, (state, action) => {
-        state.duplicationLoading = false;
-        state.duplicationError = action.error.message || 'Failed to fetch duplication candidates';
-        state.duplicationCandidates = [];
+      .addCase(fetchAllCandidates.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch all candidates';
+        state.candidates = [];
       })
       .addCase(fetchCandidateFullDetails.pending, (state) => {
         state.loadingDetails = true;
@@ -187,20 +160,6 @@ const candidatesSlice = createSlice({
         state.saving = false;
         state.saveError = action.error.message || 'Failed to save candidate profile';
         state.saveSuccess = false;
-      })
-      .addCase(fetchSkills.pending, (state) => {
-        state.skillsLoading = true;
-        state.skillsError = null;
-      })
-      .addCase(fetchSkills.fulfilled, (state, action) => {
-        state.skillsLoading = false;
-        state.skills = action.payload;
-        state.skillsError = null;
-      })
-      .addCase(fetchSkills.rejected, (state, action) => {
-        state.skillsLoading = false;
-        state.skillsError = action.error.message || 'Failed to fetch skills';
-        state.skills = [];
       });
   },
 });

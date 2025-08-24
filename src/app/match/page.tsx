@@ -6,7 +6,7 @@ import CandidateTable, { Candidate } from "../CandidateTable";
 import CandidateProfile from "../CandidateProfile";
 import { store, RootState, AppDispatch } from "../store";
 import { fetchSkills } from "../skillsSlice";
-import { fetchCandidates } from "../candidatesSlice";
+import { fetchCandidates, fetchAllCandidates } from "../candidatesSlice";
 
 const skillAreaOptions = [
 	"Marketing Communication",
@@ -76,6 +76,11 @@ function Match() {
 			}
 		});
 		// Only run on mount
+	}, [dispatch]);
+
+	// Fetch all candidates initially to show in the table
+	useEffect(() => {
+		dispatch(fetchAllCandidates());
 	}, [dispatch]);
 
 	const handleInputChange = (idx: number, field: keyof typeof searchInputs[0], value: number | string | string[]) => {
