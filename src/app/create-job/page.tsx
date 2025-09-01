@@ -5,6 +5,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../store';
 import { fetchSkills } from '../skillsSlice';
 import { fetchJobPostings, fetchJobPostingById, createJobPosting, clearSelectedJob, clearError, clearLastCreatedJob } from '../jobsSlice';
+import { fetchIndustries } from '../industriesSlice';
+import MultiSelectDropdown from '../components/MultiSelectDropdown';
+import { useEducationLevelsData } from '../hooks/useEducationLevelsData';
+import { useSubjectAreasData } from '../hooks/useSubjectAreasData';
+import { useIndustriesData } from '../hooks/useIndustriesData';
 
 interface SkillArea {
   id: string;
@@ -18,6 +23,9 @@ export default function CreateJob() {
   const dispatch = useDispatch();
   const { mustHave, niceToHave, loading: skillsLoading } = useSelector((state: RootState) => state.skills);
   const { jobPostings, selectedJob, loading: jobsLoading, error: jobsError, lastCreatedJob } = useSelector((state: RootState) => state.jobs);
+  const { fetchEducationLevels } = useEducationLevelsData();
+  const { fetchSubjectAreas } = useSubjectAreasData();
+  const { fetchIndustries } = useIndustriesData();
   
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -27,7 +35,7 @@ export default function CreateJob() {
     location: '',
     minExperience: 1,
     description: '',
-    industry: '',
+    industries: [] as string[],
     educationLevels: [] as string[],
     subjectAreas: [] as string[],
     experienceTolerance: 100,
@@ -62,7 +70,7 @@ export default function CreateJob() {
         location: selectedJob.location || '',
         minExperience: selectedJob.experience_years || 1,
         description: selectedJob.description || '',
-        industry: selectedJob.industry || '',
+        industries: selectedJob.industry ? [selectedJob.industry] : [],
         educationLevels: selectedJob.education_requirements || [],
         subjectAreas: selectedJob.subject_requirements || [],
         experienceTolerance: selectedJob.years_percentage || 100,
@@ -179,7 +187,7 @@ export default function CreateJob() {
       company: formData.company,
       location: formData.location,
       experience_years: formData.minExperience,
-      industry: formData.industry || '',
+      industry: formData.industries.length > 0 ? formData.industries[0] : '',
       yearsPercentage: formData.experienceTolerance || 0,
       niceToHavePercentage: formData.niceToHaveImportance || 0,
       skill_requirements: skill_requirements || [],
@@ -552,48 +560,34 @@ export default function CreateJob() {
               <h2 className="text-xl font-semibold mb-4 text-[#ABD405]">Additional Requirements</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-300">
-                    Industry
-                  </label>
-                  <select
-                    className="w-full p-3 border border-[#333] rounded-md focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405] bg-[#2a2a2a] text-white"
-                    value={formData.industry}
-                    onChange={(e) => handleInputChange('industry', e.target.value)}
-                  >
-                    <option value="">Any Industry</option>
-                  </select>
+                  <MultiSelectDropdown
+                    values={formData.industries}
+                    onChange={(values) => handleInputChange('industries', values)}
+                    fetchData={fetchIndustries}
+                    label="Industry"
+                    placeholder="Select industries"
+                    className=""
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-300">
-                    Education Level
-                  </label>
-                  <select
-                    multiple
-                    className="w-full p-3 border border-[#333] rounded-md focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405] bg-[#2a2a2a] text-white"
-                    size={3}
-                    value={formData.educationLevels}
-                    onChange={(e) => handleInputChange('educationLevels', Array.from(e.target.selectedOptions, option => option.value))}
-                  >
-                  </select>
-                  <div className="text-xs text-gray-400 mt-1">
-                    Hold Ctrl/Cmd to select multiple
-                  </div>
+                  <MultiSelectDropdown
+                    values={formData.educationLevels}
+                    onChange={(values) => handleInputChange('educationLevels', values)}
+                    fetchData={fetchEducationLevels}
+                    label="Education Level"
+                    placeholder="Select education levels"
+                    className=""
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-2 text-gray-300">
-                    Subject Areas
-                  </label>
-                  <select
-                    multiple
-                    className="w-full p-3 border border-[#333] rounded-md focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405] bg-[#2a2a2a] text-white"
-                    size={3}
-                    value={formData.subjectAreas}
-                    onChange={(e) => handleInputChange('subjectAreas', Array.from(e.target.selectedOptions, option => option.value))}
-                  >
-                  </select>
-                  <div className="text-xs text-gray-400 mt-1">
-                    Hold Ctrl/Cmd to select multiple
-                  </div>
+                  <MultiSelectDropdown
+                    values={formData.subjectAreas}
+                    onChange={(values) => handleInputChange('subjectAreas', values)}
+                    fetchData={fetchSubjectAreas}
+                    label="Subject Areas"
+                    placeholder="Select subject areas"
+                    className=""
+                  />
                 </div>
               </div>
             </section>

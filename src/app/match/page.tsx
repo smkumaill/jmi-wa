@@ -7,6 +7,7 @@ import CandidateProfile from "../CandidateProfile";
 import { store, RootState, AppDispatch } from "../store";
 import { fetchSkills } from "../skillsSlice";
 import { fetchCandidates, fetchAllCandidates } from "../candidatesSlice";
+import EducationLevelDropdown from "../components/EducationLevelDropdown";
 
 const skillAreaOptions = [
 	"Marketing Communication",
@@ -210,11 +211,6 @@ function Match() {
 	// Collect unique filter options from all candidates
 	const visaOptions = Array.from(new Set(candidatesState.candidates.map(c => c.visa_status).filter(Boolean)));
 	const licenseOptions = Array.from(new Set(candidatesState.candidates.map(c => c.license).filter(Boolean)));
-	const educationOptions = Array.from(new Set(
-		candidatesState.candidates
-			.flatMap(c => 'education' in c && Array.isArray((c ).education) ? (c).education.map((e) => e.degree) : [])
-			.filter(Boolean)
-	));
 	const instituteOptions = Array.from(new Set(
 		candidatesState.candidates
 			.flatMap(c => Array.isArray(c.education) ? c.education.map((e: { institute?: string }) => e.institute) : [])
@@ -468,16 +464,12 @@ function Match() {
 							</div>
 							<div>
 								<div className="font-bold mb-1 text-gray-300">Education</div>
-								<select
-									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
+								<EducationLevelDropdown
 									value={filters.education}
-									onChange={e => setFilters(f => ({ ...f, education: e.target.value }))}
-								>
-									<option value="">All</option>
-									{educationOptions.map(opt => (
-										<option key={opt} value={opt}>{opt}</option>
-									))}
-								</select>
+									onChange={(value) => setFilters(f => ({ ...f, education: value }))}
+									placeholder="All Education Levels"
+									className="text-sm"
+								/>
 							</div>
 							<div>
 								<div className="font-bold mb-1 text-gray-300">Institute</div>
