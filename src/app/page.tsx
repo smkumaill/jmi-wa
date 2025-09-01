@@ -7,7 +7,7 @@ export default function Home() {
 	const router = useRouter();
 
 	useEffect(() => {
-		router.replace("/match");
+		router.replace("/login");
 	}, [router]);
 
 	return (
@@ -15,7 +15,7 @@ export default function Home() {
 			<main className="flex flex-col gap-8 row-start-2 items-center">
 				<div className="flex items-center gap-2 text-sm text-gray-400">
 					<span className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#ABD405]"></span>
-					Redirecting to Match page...
+					Redirecting to Login page...
 				</div>
 			</main>
 		</div>
