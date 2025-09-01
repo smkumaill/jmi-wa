@@ -410,16 +410,16 @@ function CreateCandidate() {
   };
 
   return (
-    <div className="font-sans min-h-screen flex">
+    <div className="font-sans min-h-screen flex bg-[#121212]">
       {/* Sidebar */}
-      <div className={`fixed inset-y-0 left-0 z-50 w-80 bg-white dark:bg-gray-900 shadow-lg transform transition-transform duration-300 ease-in-out ${
+      <div className={`fixed inset-y-0 left-0 z-50 w-80 bg-[#1a1a1a] shadow-lg transform transition-transform duration-300 ease-in-out ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full'
       }`}>
-        <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-semibold">Select Candidate to Duplicate</h2>
+        <div className="flex justify-between items-center p-4 border-b border-[#333]">
+          <h2 className="text-lg font-semibold text-white">Select Candidate to Duplicate</h2>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
+            className="p-1 hover:bg-[#333] rounded text-gray-400 hover:text-[#ABD405] transition-colors"
           >
             ✕
           </button>
@@ -428,32 +428,32 @@ function CreateCandidate() {
         <div className="p-4 h-full overflow-y-auto">
           {candidatesState.loading && (
             <div className="flex items-center justify-center py-8">
-              <span className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 dark:border-white mr-2"></span>
-              <span>Loading candidates...</span>
+              <span className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#ABD405] mr-2"></span>
+              <span className="text-gray-400">Loading candidates...</span>
             </div>
           )}
           
           {loadingDetails && (
-            <div className="flex items-center justify-center py-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg mb-4">
-              <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></span>
-              <span className="text-blue-600 dark:text-blue-400">Loading candidate details...</span>
+            <div className="flex items-center justify-center py-4 bg-[#ABD405]/10 rounded-lg mb-4">
+              <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#ABD405] mr-2"></span>
+              <span className="text-[#ABD405]">Loading candidate details...</span>
             </div>
           )}
           
           {detailsError && (
-            <div className="text-red-500 text-center py-4 bg-red-50 dark:bg-red-900/20 rounded-lg mb-4">
+            <div className="text-red-400 text-center py-4 bg-red-900/20 rounded-lg mb-4">
               Error loading details: {detailsError}
             </div>
           )}
           
           {candidatesState.error && (
-            <div className="text-red-500 text-center py-4">
+            <div className="text-red-400 text-center py-4">
               Error: {candidatesState.error}
             </div>
           )}
           
           {candidatesState.candidates.length === 0 && !candidatesState.loading && (
-            <div className="text-gray-500 text-center py-8">
+            <div className="text-gray-400 text-center py-8">
               No candidates found
             </div>
           )}
@@ -467,19 +467,19 @@ function CreateCandidate() {
                 <div
                   key={candidate.id || index}
                   onClick={() => !loadingDetails && duplicateCandidate(candidate)}
-                  className={`p-3 border rounded-lg transition-colors ${
+                  className={`p-3 border border-[#333] rounded-lg transition-colors bg-[#2a2a2a] ${
                     loadingDetails 
                       ? 'cursor-not-allowed opacity-50' 
-                      : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800'
+                      : 'cursor-pointer hover:bg-[#333] hover:border-[#ABD405]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="font-semibold text-sm">{candidateName}</div>
+                    <div className="font-semibold text-sm text-white">{candidateName}</div>
                     {loadingDetails && (
-                      <span className="animate-spin rounded-full h-3 w-3 border-b-2 border-blue-600"></span>
+                      <span className="animate-spin rounded-full h-3 w-3 border-b-2 border-[#ABD405]"></span>
                     )}
                   </div>
-                  <div className="text-xs text-gray-600 dark:text-gray-400">
+                  <div className="text-xs text-gray-400">
                     {candidate.gender} • {candidate.visa_status}
                   </div>
                   <div className="text-xs text-gray-500 mt-1">
@@ -496,7 +496,7 @@ function CreateCandidate() {
       {/* Sidebar Toggle Button */}
       <button
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="fixed left-4 top-20 z-40 bg-blue-500 hover:bg-blue-600 text-white p-3 rounded-full shadow-lg transition-colors"
+        className="fixed left-4 top-20 z-40 bg-[#ABD405] hover:bg-[#9bc204] text-[#121212] p-3 rounded-full shadow-lg transition-colors font-bold"
         title="Select candidate to duplicate"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -507,39 +507,39 @@ function CreateCandidate() {
       {/* Main Content */}
       <div className="flex-1 p-4 sm:p-8">
         <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-center mb-8">Create Candidate</h1>
+        <h1 className="text-3xl font-bold text-center mb-8 text-white">Create Candidate</h1>
         
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Basic Information */}
-          <div className="bg-white/80 dark:bg-black/30 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
+          <div className="bg-[#1a1a1a] p-6 rounded-lg shadow-lg border border-[#333]">
+            <h2 className="text-xl font-semibold mb-4 text-[#ABD405]">Basic Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Full Name</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Full Name</label>
                 <input
                   type="text"
                   value={formData.full_name}
                   onChange={(e) => handleInputChange('full_name', e.target.value)}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Years of Experience</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Years of Experience</label>
                 <input
                   type="number"
                   value={formData.years_of_experience}
                   onChange={(e) => handleInputChange('years_of_experience', parseInt(e.target.value) || 0)}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Gender</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Gender</label>
                 <select
                   value={formData.gender}
                   onChange={(e) => handleInputChange('gender', e.target.value)}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                   required
                 >
                   <option value="">Select Gender</option>
@@ -549,21 +549,21 @@ function CreateCandidate() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Date of Birth</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Date of Birth</label>
                 <input
                   type="date"
                   value={formData.date_of_birth}
                   onChange={(e) => handleInputChange('date_of_birth', e.target.value)}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Visa Status</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Visa Status</label>
                 <select
                   value={formData.visa_status}
                   onChange={(e) => handleInputChange('visa_status', e.target.value)}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                   required
                 >
                   <option value="">Select Visa Status</option>
@@ -575,12 +575,12 @@ function CreateCandidate() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">License (Optional)</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">License (Optional)</label>
                 <input
                   type="text"
                   value={formData.license}
                   onChange={(e) => handleInputChange('license', e.target.value)}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405] placeholder-gray-500"
                   placeholder="Professional license if any"
                 />
               </div>
@@ -588,27 +588,27 @@ function CreateCandidate() {
           </div>
 
           {/* Location */}
-          <div className="bg-white/80 dark:bg-black/30 p-6 rounded-lg shadow">
-            <h2 className="text-xl font-semibold mb-4">Location</h2>
+          <div className="bg-[#1a1a1a] p-6 rounded-lg shadow-lg border border-[#333]">
+            <h2 className="text-xl font-semibold mb-4 text-[#ABD405]">Location</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-2">Current Location</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Current Location</label>
                 <input
                   type="text"
                   value={formData.location.current_location}
                   onChange={(e) => handleInputChange('location', { ...formData.location, current_location: e.target.value })}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                   placeholder="e.g., Dubai, UAE"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Preferred Location</label>
+                <label className="block text-sm font-medium mb-2 text-gray-300">Preferred Location</label>
                 <input
                   type="text"
                   value={formData.location.preferred_location}
                   onChange={(e) => handleInputChange('location', { ...formData.location, preferred_location: e.target.value })}
-                  className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                  className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405] placeholder-gray-500"
                   placeholder="e.g., Dubai"
                   required
                 />
@@ -617,13 +617,13 @@ function CreateCandidate() {
           </div>
 
           {/* Areas of Expertise */}
-          <div className="bg-white/80 dark:bg-black/30 p-6 rounded-lg shadow">
+          <div className="bg-[#1a1a1a] p-6 rounded-lg shadow-lg border border-[#333]">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold">Areas of Expertise</h2>
+              <h2 className="text-xl font-semibold text-[#ABD405]">Areas of Expertise</h2>
               <button
                 type="button"
                 onClick={addAreaOfExpertise}
-                className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                className="px-4 py-2 bg-[#ABD405] text-[#121212] rounded-md hover:bg-[#9bc204] font-medium"
               >
                 Add Area
               </button>
@@ -641,44 +641,44 @@ function CreateCandidate() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Professional Discipline</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Professional Discipline</label>
                     <input
                       type="text"
                       value={area.professional_discipline}
                       onChange={(e) => updateAreaOfExpertise(index, 'professional_discipline', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., Marketing"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Years of Experience in This Area</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Years of Experience in This Area</label>
                     <input
                       type="number"
                       value={area.years_of_experience_in_expertise}
                       onChange={(e) => updateAreaOfExpertise(index, 'years_of_experience_in_expertise', parseInt(e.target.value) || 0)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Covered Region</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Covered Region</label>
                     <input
                       type="text"
                       value={area.covered_region}
                       onChange={(e) => updateAreaOfExpertise(index, 'covered_region', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., Middle East"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Industry</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Industry</label>
                     <input
                       type="text"
                       value={area.industry.name}
                       onChange={(e) => updateAreaOfExpertise(index, 'industry', { name: e.target.value })}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., Advertising"
                       required
                     />
@@ -692,7 +692,7 @@ function CreateCandidate() {
                     <button
                       type="button"
                       onClick={() => addSkill(index)}
-                      className="px-2 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600"
+                      className="px-2 py-1 bg-[#ABD405] text-[#121212] rounded text-sm hover:bg-[#9bc204] font-medium"
                     >
                       Add Skill
                     </button>
@@ -703,13 +703,13 @@ function CreateCandidate() {
                         type="text"
                         value={skill.name}
                         onChange={(e) => updateSkill(index, skillIndex, e.target.value)}
-                        className="flex-1 p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                        className="flex-1 p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                         placeholder="e.g., Customer Retention"
                       />
                       <button
                         type="button"
                         onClick={() => removeSkill(index, skillIndex)}
-                        className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
+                        className="px-2 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 font-medium"
                       >
                         Remove
                       </button>
@@ -724,7 +724,7 @@ function CreateCandidate() {
                     <button
                       type="button"
                       onClick={() => addCompany(index)}
-                      className="px-2 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600"
+                      className="px-2 py-1 bg-[#ABD405] text-[#121212] rounded text-sm hover:bg-[#9bc204] font-medium"
                     >
                       Add Company
                     </button>
@@ -735,13 +735,13 @@ function CreateCandidate() {
                         type="text"
                         value={company.name}
                         onChange={(e) => updateCompany(index, companyIndex, e.target.value)}
-                        className="flex-1 p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                        className="flex-1 p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                         placeholder="e.g., Artistic Minds Agency"
                       />
                       <button
                         type="button"
                         onClick={() => removeCompany(index, companyIndex)}
-                        className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
+                        className="px-2 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 font-medium"
                       >
                         Remove
                       </button>
@@ -756,7 +756,7 @@ function CreateCandidate() {
                     <button
                       type="button"
                       onClick={() => addCountry(index)}
-                      className="px-2 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600"
+                      className="px-2 py-1 bg-[#ABD405] text-[#121212] rounded text-sm hover:bg-[#9bc204] font-medium"
                     >
                       Add Country
                     </button>
@@ -767,13 +767,13 @@ function CreateCandidate() {
                         type="text"
                         value={country.name}
                         onChange={(e) => updateCountry(index, countryIndex, e.target.value)}
-                        className="flex-1 p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                        className="flex-1 p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                         placeholder="e.g., United Arab Emirates"
                       />
                       <button
                         type="button"
                         onClick={() => removeCountry(index, countryIndex)}
-                        className="px-2 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600"
+                        className="px-2 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 font-medium"
                       >
                         Remove
                       </button>
@@ -785,13 +785,13 @@ function CreateCandidate() {
           </div>
 
           {/* Education */}
-          <div className="bg-white/80 dark:bg-black/30 p-6 rounded-lg shadow">
+          <div className="bg-[#1a1a1a] p-6 rounded-lg shadow-lg border border-[#333]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold">Education</h2>
               <button
                 type="button"
                 onClick={addEducation}
-                className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                className="px-4 py-2 bg-[#ABD405] text-[#121212] rounded-md hover:bg-[#9bc204] font-medium"
               >
                 Add Education
               </button>
@@ -809,34 +809,34 @@ function CreateCandidate() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Institute</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Institute</label>
                     <input
                       type="text"
                       value={education.institute}
                       onChange={(e) => updateEducation(index, 'institute', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., University College London"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Degree</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Degree</label>
                     <input
                       type="text"
                       value={education.degree}
                       onChange={(e) => updateEducation(index, 'degree', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., Bachelor of Arts"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Subject</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Subject</label>
                     <input
                       type="text"
                       value={education.subject}
                       onChange={(e) => updateEducation(index, 'subject', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., Graphic Design"
                       required
                     />
@@ -847,13 +847,13 @@ function CreateCandidate() {
           </div>
 
           {/* Languages */}
-          <div className="bg-white/80 dark:bg-black/30 p-6 rounded-lg shadow">
+          <div className="bg-[#1a1a1a] p-6 rounded-lg shadow-lg border border-[#333]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-xl font-semibold">Languages</h2>
               <button
                 type="button"
                 onClick={addLanguage}
-                className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
+                className="px-4 py-2 bg-[#ABD405] text-[#121212] rounded-md hover:bg-[#9bc204] font-medium"
               >
                 Add Language
               </button>
@@ -871,22 +871,22 @@ function CreateCandidate() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium mb-2">Language</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Language</label>
                     <input
                       type="text"
                       value={language.language}
                       onChange={(e) => updateLanguage(index, 'language', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       placeholder="e.g., English"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">Proficiency Level</label>
+                    <label className="block text-sm font-medium mb-2 text-gray-300">Proficiency Level</label>
                     <select
                       value={language.proficiency_level}
                       onChange={(e) => updateLanguage(index, 'proficiency_level', e.target.value)}
-                      className="w-full p-2 border rounded-md dark:bg-gray-800 dark:border-gray-600"
+                      className="w-full p-2 border border-[#333] rounded-md bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
                       required
                     >
                       <option value="">Select Proficiency</option>
@@ -907,14 +907,14 @@ function CreateCandidate() {
           <div className="flex flex-col items-center space-y-4">
             {/* Success Message */}
             {saveSuccess && (
-              <div className="text-green-600 bg-green-50 dark:bg-green-900/20 px-4 py-2 rounded-lg">
+              <div className="text-[#ABD405] bg-[#ABD405]/10 px-4 py-2 rounded-lg">
                 ✅ Candidate saved successfully!
               </div>
             )}
             
             {/* Error Message */}
             {saveError && (
-              <div className="text-red-600 bg-red-50 dark:bg-red-900/20 px-4 py-2 rounded-lg">
+              <div className="text-red-400 bg-red-900/20 px-4 py-2 rounded-lg">
                 ❌ Error: {saveError}
               </div>
             )}
@@ -924,13 +924,13 @@ function CreateCandidate() {
               disabled={saving}
               className={`px-8 py-3 rounded-lg font-semibold transition-colors ${
                 saving 
-                  ? 'bg-gray-400 cursor-not-allowed text-gray-200' 
-                  : 'bg-blue-600 hover:bg-blue-700 text-white'
+                  ? 'bg-gray-600 cursor-not-allowed text-gray-400' 
+                  : 'bg-[#ABD405] hover:bg-[#9bc204] text-[#121212]'
               }`}
             >
               {saving ? (
                 <div className="flex items-center">
-                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></span>
+                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#ABD405] mr-2"></span>
                   Saving Candidate...
                 </div>
               ) : (

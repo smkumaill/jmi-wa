@@ -13,11 +13,11 @@ export default function Navigation() {
 	];
 
 	return (
-		<nav className="w-full bg-white/90 dark:bg-black/90 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700">
+		<nav className="w-full bg-[#1a1a1a]/95 backdrop-blur-sm border-b border-[#333]">
 			<div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 				<div className="flex justify-between items-center h-16">
 					<div className="flex items-center">
-						<h1 className="text-xl font-bold text-gray-900 dark:text-white">
+						<h1 className="text-xl font-bold text-white">
 							JMI Recruitment
 						</h1>
 					</div>
@@ -28,8 +28,8 @@ export default function Navigation() {
 								href={item.href}
 								className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
 									pathname === item.href || (pathname === "/" && item.href === "/match")
-										? "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300"
-										: "text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-gray-800"
+										? "bg-[#ABD405] text-[#121212]"
+										: "text-gray-300 hover:text-white hover:bg-[#333]"
 								}`}
 							>
 								{item.label}

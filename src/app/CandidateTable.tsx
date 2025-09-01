@@ -39,31 +39,31 @@ export default function CandidateTable({ candidates, loading, onRowClick }: Cand
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full w-full min-h-[200px]">
-        <span className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white mr-2"></span>
-        <span className="text-lg font-medium">Loading candidates...</span>
+        <span className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#ABD405] mr-2"></span>
+        <span className="text-lg font-medium text-gray-300">Loading candidates...</span>
       </div>
     );
   }
   if (safeCandidates.length === 0) {
     return (
-      <div className="flex items-center justify-center h-full w-full min-h-[200px] text-lg text-gray-500">
+      <div className="flex items-center justify-center h-full w-full min-h-[200px] text-lg text-gray-400">
         No candidates found
       </div>
     );
   }
   return (
     <div className="overflow-x-auto w-full">
-      <table className="min-w-[400px] w-full border-collapse">
+      <table className="min-w-[400px] w-full border-collapse bg-[#1a1a1a] rounded-lg overflow-hidden">
         <thead>
-          <tr className="bg-gray-100 dark:bg-gray-800">
-            <th className="p-2 text-left">Name</th>
-            <th className="p-2 text-left">Score</th> {/* New Score column */}
-            <th className="p-2 text-left">Must Have Skills</th>
-            <th className="p-2 text-left">Nice To Have Skills</th>
-            <th className="p-2 text-left">Gender</th>
-            <th className="p-2 text-left">DOB</th>
-            <th className="p-2 text-left">Visa Status</th>
-            <th className="p-2 text-left">License</th>
+          <tr className="bg-[#2a2a2a]">
+            <th className="p-2 text-left text-[#ABD405] font-semibold">Name</th>
+            <th className="p-2 text-left text-[#ABD405] font-semibold">Score</th> {/* New Score column */}
+            <th className="p-2 text-left text-[#ABD405] font-semibold">Must Have Skills</th>
+            <th className="p-2 text-left text-[#ABD405] font-semibold">Nice To Have Skills</th>
+            <th className="p-2 text-left text-[#ABD405] font-semibold">Gender</th>
+            <th className="p-2 text-left text-[#ABD405] font-semibold">DOB</th>
+            <th className="p-2 text-left text-[#ABD405] font-semibold">Visa Status</th>
+            <th className="p-2 text-left text-[#ABD405] font-semibold">License</th>
           </tr>
         </thead>
         <tbody>
@@ -74,8 +74,8 @@ export default function CandidateTable({ candidates, loading, onRowClick }: Cand
             // Handle both old and new name formats
             const candidateName = c.name || c.full_name || '';
             return (
-              <tr key={c.id || idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer" onClick={onRowClick ? () => onRowClick(c) : undefined}>
-                <td className="p-2 font-semibold">{candidateName}</td>
+              <tr key={c.id || idx} className="border-b border-[#333] hover:bg-[#2a2a2a] cursor-pointer text-gray-300" onClick={onRowClick ? () => onRowClick(c) : undefined}>
+                <td className="p-2 font-semibold text-white">{candidateName}</td>
                 <td className="p-2">{typeof c.score !== 'undefined' ? c.score : '-'}</td> {/* Display score if present */}
                 <td className="p-2">{mustHaveSkills.slice(0, 3).join(", ")}</td>
                 <td className="p-2">{niceToHaveSkills.slice(0, 3).join(", ")}</td>

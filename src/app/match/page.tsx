@@ -246,76 +246,76 @@ function Match() {
 	}) : [];
 
 	return (
-		<div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
+		<div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 bg-[#121212]">
 			<main className="flex flex-col sm:flex-row gap-[32px] row-start-2 items-start w-full max-w-5xl">
 				<section className="w-full sm:w-1/2 max-w-md">
-					<h1 className="text-2xl font-bold mb-4">Candidate Search Form</h1>
+					<h1 className="text-2xl font-bold mb-4 text-white">Candidate Search Form</h1>
 					<form
 						onSubmit={handleSubmit}
-						className="flex flex-col gap-6 w-full bg-white/80 dark:bg-black/30 p-6 rounded-lg shadow"
+						className="flex flex-col gap-6 w-full bg-[#1a1a1a] p-6 rounded-lg shadow-lg border border-[#333]"
 					>
 						<div className="flex flex-col gap-1 mb-2">
-							<span className="font-medium">Years Percentage: {yearsPercentage}%</span>
+							<span className="font-medium text-gray-300">Years Percentage: <span className="text-[#ABD405] font-bold">{yearsPercentage}%</span></span>
 							<input
 								type="range"
 								min={0}
 								max={100}
 								value={yearsPercentage}
 								onChange={(e) => setYearsPercentage(Number(e.target.value))}
-								className="w-full"
+								className="w-full accent-[#ABD405]"
 							/>
 						</div>
 						<div className="flex flex-col gap-1 mb-2">
-							<span className="font-medium">Nice to Have Percentage: {niceToHavePercentage}%</span>
+							<span className="font-medium text-gray-300">Nice to Have Percentage: <span className="text-[#ABD405] font-bold">{niceToHavePercentage}%</span></span>
 							<input
 								type="range"
 								min={0}
 								max={100}
 								value={niceToHavePercentage}
 								onChange={(e) => setNiceToHavePercentage(Number(e.target.value))}
-								className="w-full"
+								className="w-full accent-[#ABD405]"
 							/>
 						</div>
 						{searchInputs.map((input, idx) => (
-							<div key={idx} className="border-b pb-6 mb-6">
+							<div key={idx} className="border-b border-[#333] pb-6 mb-6">
 								<label className="flex flex-col gap-1 mb-2">
-									<span className="font-medium">Skill Area</span>
+									<span className="font-medium text-gray-300">Skill Area</span>
 									<select
 										value={input.skillArea}
 										onChange={(e) => handleInputChange(idx, 'skillArea', e.target.value)}
-										className="border rounded px-2 py-1 text-black bg-white"
+										className="border border-[#333] rounded px-2 py-1 text-white bg-[#2a2a2a] focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									>
 										{skillAreaOptions.map((option) => (
-											<option key={option} value={option} className="text-black">
+											<option key={option} value={option} className="text-white">
 												{option}
 											</option>
 										))}
 									</select>
 								</label>
 								<label className="flex flex-col gap-1">
-									<span className="font-medium">Number of years</span>
+									<span className="font-medium text-gray-300">Number of years</span>
 									<input
 										type="number"
 										min={0}
 										max={50}
 										value={input.years}
 										onChange={(e) => handleInputChange(idx, 'years', Number(e.target.value))}
-										className="border rounded px-2 py-1"
+										className="border border-[#333] rounded px-2 py-1 bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 										required
 									/>
 								</label>
 								<label className="flex flex-col gap-1">
-									<span className="font-medium">Must have skills</span>
+									<span className="font-medium text-gray-300">Must have skills</span>
 									{skillsLoading[idx] || !skillsList[idx] ? (
-										<div className="flex items-center gap-2 text-sm text-gray-500">
-											<span className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900 dark:border-white"></span>
+										<div className="flex items-center gap-2 text-sm text-gray-400">
+											<span className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#ABD405]"></span>
 											Loading skills...
 										</div>
 									) : (
 										<div className="relative">
 											<button
 												type="button"
-												className="border rounded px-2 py-1 w-full text-left bg-white dark:bg-black"
+												className="border border-[#333] rounded px-2 py-1 w-full text-left bg-[#2a2a2a] text-white hover:border-[#ABD405] transition-colors"
 												onClick={() => setOpenDropdown((prev) => ({ ...prev, [idx + '-must']: !prev[idx + '-must'] }))}
 											>
 												{input.mustHave.length > 0
@@ -323,18 +323,18 @@ function Match() {
 													: "Select must have skills"}
 											</button>
 											{openDropdown[idx + '-must'] && (
-												<div className="absolute z-10 mt-1 w-full bg-white dark:bg-black border rounded shadow-lg max-h-48 overflow-y-auto">
+												<div className="absolute z-10 mt-1 w-full bg-[#2a2a2a] border border-[#333] rounded shadow-lg max-h-48 overflow-y-auto">
 													<input
 														type="text"
 														value={skillSearch[idx + '-must'] || ''}
 														onChange={e => setSkillSearch(s => ({ ...s, [idx + '-must']: e.target.value }))}
 														placeholder="Search skills..."
-														className="w-full px-2 py-1 border-b mb-2"
+														className="w-full px-2 py-1 border-b border-[#333] mb-2 bg-[#2a2a2a] text-white placeholder-gray-500"
 													/>
 													{skillsList[idx].mustHave.filter(skill =>
 														skill.toLowerCase().includes((skillSearch[idx + '-must'] || '').toLowerCase())
 													).map((skill: string) => (
-														<label key={skill} className="flex items-center gap-2 px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800">
+														<label key={skill} className="flex items-center gap-2 px-2 py-1 hover:bg-[#333] cursor-pointer">
 															<input
 																type="checkbox"
 																checked={(input.mustHave as string[]).includes(skill)}
@@ -344,8 +344,9 @@ function Match() {
 																		: (input.mustHave as string[]).filter((s) => s !== skill);
 																	handleInputChange(idx, 'mustHave', newSkills);
 																}}
+																className="accent-[#ABD405]"
 															/>
-															<span>{skill}</span>
+															<span className="text-gray-300">{skill}</span>
 														</label>
 													))}
 												</div>
@@ -354,17 +355,17 @@ function Match() {
 									)}
 								</label>
 								<label className="flex flex-col gap-1">
-									<span className="font-medium">Nice to have skills</span>
+									<span className="font-medium text-gray-300">Nice to have skills</span>
 									{skillsLoading[idx] || !skillsList[idx] ? (
-										<div className="flex items-center gap-2 text-sm text-gray-500">
-											<span className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900 dark:border-white"></span>
+										<div className="flex items-center gap-2 text-sm text-gray-400">
+											<span className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#ABD405]"></span>
 											Loading skills...
 										</div>
 									) : (
 										<div className="relative">
 											<button
 												type="button"
-												className="border rounded px-2 py-1 w-full text-left bg-white dark:bg-black"
+												className="border border-[#333] rounded px-2 py-1 w-full text-left bg-[#2a2a2a] text-white hover:border-[#ABD405] transition-colors"
 												onClick={() => setOpenDropdown((prev) => ({ ...prev, [idx + '-nice']: !prev[idx + '-nice'] }))}
 											>
 												{input.niceToHave.length > 0
@@ -372,18 +373,18 @@ function Match() {
 													: "Select nice to have skills"}
 											</button>
 											{openDropdown[idx + '-nice'] && (
-												<div className="absolute z-10 mt-1 w-full bg-white dark:bg-black border rounded shadow-lg max-h-48 overflow-y-auto">
+												<div className="absolute z-10 mt-1 w-full bg-[#2a2a2a] border border-[#333] rounded shadow-lg max-h-48 overflow-y-auto">
 													<input
 														type="text"
 														value={skillSearch[idx + '-nice'] || ''}
 														onChange={e => setSkillSearch(s => ({ ...s, [idx + '-nice']: e.target.value }))}
 														placeholder="Search skills..."
-														className="w-full px-2 py-1 border-b mb-2"
+														className="w-full px-2 py-1 border-b border-[#333] mb-2 bg-[#2a2a2a] text-white placeholder-gray-500"
 													/>
 													{skillsList[idx].niceToHave.filter(skill =>
 														skill.toLowerCase().includes((skillSearch[idx + '-nice'] || '').toLowerCase())
 													).map((skill: string) => (
-														<label key={skill} className="flex items-center gap-2 px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800">
+														<label key={skill} className="flex items-center gap-2 px-2 py-1 hover:bg-[#333] cursor-pointer">
 															<input
 																type="checkbox"
 																checked={(input.niceToHave as string[]).includes(skill)}
@@ -393,8 +394,9 @@ function Match() {
 																		: (input.niceToHave as string[]).filter((s) => s !== skill);
 																	handleInputChange(idx, 'niceToHave', newSkills);
 																}}
+																className="accent-[#ABD405]"
 															/>
-															<span>{skill}</span>
+															<span className="text-gray-300">{skill}</span>
 														</label>
 													))}
 												</div>
@@ -405,7 +407,7 @@ function Match() {
 								<button
 									type="button"
 									onClick={() => handleRemoveInput(idx)}
-									className="rounded bg-red-900 text-white px-3 py-1 font-semibold hover:bg-red-700 transition-colors mt-2 self-end"
+									className="rounded bg-red-600 text-white px-3 py-1 font-semibold hover:bg-red-700 transition-colors mt-2 self-end"
 								>
 									Remove
 								</button>
@@ -414,13 +416,13 @@ function Match() {
 						<button
 							type="button"
 							onClick={handleAddInput}
-							className="rounded bg-blue-600 text-white px-4 py-2 font-semibold hover:bg-blue-700 transition-colors mb-4"
+							className="rounded bg-[#ABD405] text-[#121212] px-4 py-2 font-semibold hover:bg-[#9bc204] transition-colors mb-4"
 						>
 							Add Area of Expertise
 						</button>
 						<button
 							type="submit"
-							className="rounded bg-foreground text-background px-4 py-2 font-semibold hover:bg-[#383838] dark:hover:bg-[#ccc] transition-colors"
+							className="rounded bg-[#ABD405] text-[#121212] px-4 py-2 font-semibold hover:bg-[#9bc204] transition-colors"
 						>
 							Send
 						</button>
@@ -428,20 +430,20 @@ function Match() {
 				</section>
 				<section className="w-full sm:w-1/2 flex flex-col gap-4">
 					<div className="flex items-center justify-between mb-2">
-						<h2 className="text-xl font-semibold">Candidates</h2>
+						<h2 className="text-xl font-semibold text-white">Candidates</h2>
 						<button
-							className="rounded bg-gray-200 dark:bg-gray-700 px-3 py-1 font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+							className="rounded bg-[#2a2a2a] border border-[#333] px-3 py-1 font-semibold hover:bg-[#333] hover:border-[#ABD405] transition-colors text-gray-300"
 							onClick={() => setFilterOpen(prev => !prev)}
 						>
 							Filter
 						</button>
 					</div>
 					{filterOpen && (
-						<div className="mb-4 flex gap-4">
+						<div className="mb-4 flex gap-4 flex-wrap">
 							<div>
-								<div className="font-bold mb-1">Visa Status</div>
+								<div className="font-bold mb-1 text-gray-300">Visa Status</div>
 								<select
-									className="border rounded px-2 py-1 w-full"
+									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									value={filters.visa_status}
 									onChange={e => setFilters(f => ({ ...f, visa_status: e.target.value }))}
 								>
@@ -452,9 +454,9 @@ function Match() {
 								</select>
 							</div>
 							<div>
-								<div className="font-bold mb-1">License</div>
+								<div className="font-bold mb-1 text-gray-300">License</div>
 								<select
-									className="border rounded px-2 py-1 w-full"
+									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									value={filters.license}
 									onChange={e => setFilters(f => ({ ...f, license: e.target.value }))}
 								>
@@ -465,9 +467,9 @@ function Match() {
 								</select>
 							</div>
 							<div>
-								<div className="font-bold mb-1">Education</div>
+								<div className="font-bold mb-1 text-gray-300">Education</div>
 								<select
-									className="border rounded px-2 py-1 w-full"
+									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									value={filters.education}
 									onChange={e => setFilters(f => ({ ...f, education: e.target.value }))}
 								>
@@ -478,9 +480,9 @@ function Match() {
 								</select>
 							</div>
 							<div>
-								<div className="font-bold mb-1">Institute</div>
+								<div className="font-bold mb-1 text-gray-300">Institute</div>
 								<select
-									className="border rounded px-2 py-1 w-full"
+									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									value={filters.institute || ""}
 									onChange={e => setFilters(f => ({ ...f, institute: e.target.value }))}
 								>
@@ -491,9 +493,9 @@ function Match() {
 								</select>
 							</div>
 							<div>
-								<div className="font-bold mb-1">Subject</div>
+								<div className="font-bold mb-1 text-gray-300">Subject</div>
 								<select
-									className="border rounded px-2 py-1 w-full"
+									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									value={filters.subject || ""}
 									onChange={e => setFilters(f => ({ ...f, subject: e.target.value }))}
 								>
@@ -504,9 +506,9 @@ function Match() {
 								</select>
 							</div>
 							<div>
-								<div className="font-bold mb-1">Industry</div>
+								<div className="font-bold mb-1 text-gray-300">Industry</div>
 								<select
-									className="border rounded px-2 py-1 w-full"
+									className="border border-[#333] rounded px-2 py-1 w-full bg-[#2a2a2a] text-white focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									value={filters.industry || ""}
 									onChange={e => setFilters(f => ({ ...f, industry: e.target.value }))}
 								>

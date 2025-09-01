@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
 import skillsReducer from './skillsSlice';
 import candidatesReducer from './candidatesSlice';
+import jobsReducer from './jobsSlice';
 
 export const store = configureStore({
   reducer: {
     skills: skillsReducer,
     candidates: candidatesReducer,
+    jobs: jobsReducer,
   },
 });
 
