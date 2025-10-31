@@ -5,19 +5,19 @@ import { Provider, useDispatch, useSelector } from "react-redux";
 import CandidateTable, { Candidate } from "../CandidateTable";
 import CandidateProfile from "../CandidateProfile";
 import { store, RootState, AppDispatch } from "../store";
-import { fetchSkills } from "../skillsSlice";
+import { fetchSkills, Skill } from "../skillsSlice";
 import { fetchCandidates, fetchAllCandidates } from "../candidatesSlice";
 import EducationLevelDropdown from "../components/EducationLevelDropdown";
 
 const skillAreaOptions = [
-	"Marketing Communication",
-	"Sales",
-	"Marketing",
-	"Communication",
+	{ id: 1, name: 'Marketing Communication' },
+	{ id: 2, name: 'Sales' },
+	{ id: 3, name: 'Marketing' },
+	{ id: 4, name: 'Communication' }
 ];
 
 // Helper type guard for payload
-function isSkillsPayload(payload: unknown): payload is { mustHave: string[]; niceToHave: string[] } {
+function isSkillsPayload(payload: unknown): payload is { mustHave: Skill[]; niceToHave: Skill[] } {
 	return (
 		typeof payload === 'object' &&
 		payload !== null &&
@@ -31,16 +31,17 @@ function Match() {
 	const [niceToHavePercentage, setNiceToHavePercentage] = useState(100);
 	const [searchInputs, setSearchInputs] = useState([
 		{
-			skillArea: skillAreaOptions[0],
+			skillArea: skillAreaOptions[0].id,
+			skillAreaName: skillAreaOptions[0].name,
 			years: 1,
-			mustHave: [] as string[],
-			niceToHave: [] as string[],
+			mustHave: [] as number[],
+			niceToHave: [] as number[],
 		},
 	]);
 	const [profileOpen, setProfileOpen] = useState(false);
 	const [selectedCandidate, setSelectedCandidate] = useState<null | (Candidate & { education?: { id?: number; degree: string; subject?: string; institute: string }[]; visaType: string; preferredLocation: string; pictureUrl?: string })>(null);
-	const [skillsList, setSkillsList] = useState<{ mustHave: string[]; niceToHave: string[] }[]>([
-		{ mustHave: [] as string[], niceToHave: [] as string[] }
+	const [skillsList, setSkillsList] = useState<{ mustHave: Skill[]; niceToHave: Skill[] }[]>([
+		{ mustHave: [] as Skill[], niceToHave: [] as Skill[] }
 	]);
 	const [skillsLoading, setSkillsLoading] = useState<boolean[]>([true]);
 	const [openDropdown, setOpenDropdown] = useState<{ [key: string]: boolean }>({});
@@ -64,7 +65,7 @@ function Match() {
 	// Fetch initial skills for the first skill area
 	useEffect(() => {
 		setSkillsLoading([true]);
-		dispatch(fetchSkills(skillAreaOptions[0])).then((action) => {
+		dispatch(fetchSkills(skillAreaOptions[0].id)).then((action) => {
 			const payload = (action as { payload?: unknown }).payload;
 			if (isSkillsPayload(payload)) {
 				const mustHave = Array.from(new Set(payload.mustHave));
@@ -84,7 +85,7 @@ function Match() {
 		dispatch(fetchAllCandidates());
 	}, [dispatch]);
 
-	const handleInputChange = (idx: number, field: keyof typeof searchInputs[0], value: number | string | string[]) => {
+	const handleInputChange = (idx: number, field: keyof typeof searchInputs[0], value: number | string | number[]) => {
 		setSearchInputs((inputs) =>
 			inputs.map((input, i) =>
 				i === idx ? { ...input, [field]: value } : input
@@ -92,7 +93,15 @@ function Match() {
 		);
 
 		// If skillArea changed, fetch new skills for that area
-		if (field === 'skillArea' && typeof value === 'string') {
+		if (field === 'skillArea' && typeof value === 'number') {
+			const selectedArea = skillAreaOptions.find(opt => opt.id === value);
+			// Update skillAreaName as well
+			setSearchInputs((inputs) =>
+				inputs.map((input, i) =>
+					i === idx ? { ...input, skillAreaName: selectedArea?.name || '' } : input
+				)
+			);
+			
 			setSkillsLoading((prev) => {
 				const updated = [...prev];
 				updated[idx] = true;
@@ -124,17 +133,18 @@ function Match() {
 		setSearchInputs((inputs) => [
 			...inputs,
 			{
-				skillArea: skillAreaOptions[0],
+				skillArea: skillAreaOptions[0].id,
+				skillAreaName: skillAreaOptions[0].name,
 				years: 1,
-				mustHave: [] as string[],
-				niceToHave: [] as string[],
+				mustHave: [] as number[],
+				niceToHave: [] as number[],
 			},
 		]);
 		// Add placeholder to skillsList and set loading state
 		setSkillsList((prev) => [...prev, { mustHave: [], niceToHave: [] }]);
 		setSkillsLoading((prev) => [...prev, true]);
 		// Fetch skills for the new skill area
-		dispatch(fetchSkills(skillAreaOptions[0])).then((action) => {
+		dispatch(fetchSkills(skillAreaOptions[0].id)).then((action) => {
 			const payload = (action as { payload?: unknown }).payload;
 			setSkillsList((prev) => {
 				const updated = [...prev];
@@ -160,9 +170,24 @@ function Match() {
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 		setHasSearched(true);
+		
+		// Transform searchInputs to use skillAreaName instead of skillArea ID for the backend
+		const transformedSearchInputs = searchInputs.map(input => ({
+			skillArea: input.skillAreaName,
+			years: input.years,
+			mustHave: input.mustHave.map(id => {
+				const skill = skillsList.find(list => list.mustHave.some(s => s.id === id))?.mustHave.find(s => s.id === id);
+				return skill?.name || '';
+			}).filter(name => name !== ''),
+			niceToHave: input.niceToHave.map(id => {
+				const skill = skillsList.find(list => list.niceToHave.some(s => s.id === id))?.niceToHave.find(s => s.id === id);
+				return skill?.name || '';
+			}).filter(name => name !== '')
+		}));
+		
 		dispatch(fetchCandidates({
-			years: searchInputs[0].years, // Add the missing required property
-			searchInputs,
+			years: searchInputs[0].years,
+			searchInputs: transformedSearchInputs,
 			yearsPercentage,
 			niceToHavePercentage,
 		}));
@@ -278,12 +303,12 @@ function Match() {
 									<span className="font-medium text-gray-300">Skill Area</span>
 									<select
 										value={input.skillArea}
-										onChange={(e) => handleInputChange(idx, 'skillArea', e.target.value)}
+										onChange={(e) => handleInputChange(idx, 'skillArea', parseInt(e.target.value))}
 										className="border border-[#333] rounded px-2 py-1 text-white bg-[#2a2a2a] focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405]"
 									>
 										{skillAreaOptions.map((option) => (
-											<option key={option} value={option} className="text-white">
-												{option}
+											<option key={option.id} value={option.id} className="text-white">
+												{option.name}
 											</option>
 										))}
 									</select>
@@ -315,7 +340,10 @@ function Match() {
 												onClick={() => setOpenDropdown((prev) => ({ ...prev, [idx + '-must']: !prev[idx + '-must'] }))}
 											>
 												{input.mustHave.length > 0
-													? input.mustHave.join(", ")
+													? input.mustHave.map(id => {
+														const skill = skillsList[idx]?.mustHave.find(s => s.id === id);
+														return skill?.name || '';
+													}).filter(name => name !== '').join(", ")
 													: "Select must have skills"}
 											</button>
 											{openDropdown[idx + '-must'] && (
@@ -328,21 +356,21 @@ function Match() {
 														className="w-full px-2 py-1 border-b border-[#333] mb-2 bg-[#2a2a2a] text-white placeholder-gray-500"
 													/>
 													{skillsList[idx].mustHave.filter(skill =>
-														skill.toLowerCase().includes((skillSearch[idx + '-must'] || '').toLowerCase())
-													).map((skill: string) => (
-														<label key={skill} className="flex items-center gap-2 px-2 py-1 hover:bg-[#333] cursor-pointer">
+														skill.name.toLowerCase().includes((skillSearch[idx + '-must'] || '').toLowerCase())
+													).map((skill: Skill) => (
+														<label key={skill.id} className="flex items-center gap-2 px-2 py-1 hover:bg-[#333] cursor-pointer">
 															<input
 																type="checkbox"
-																checked={(input.mustHave as string[]).includes(skill)}
+																checked={input.mustHave.includes(skill.id)}
 																onChange={(e) => {
 																	const newSkills = e.target.checked
-																		? [...(input.mustHave as string[]), skill]
-																		: (input.mustHave as string[]).filter((s) => s !== skill);
+																		? [...input.mustHave, skill.id]
+																		: input.mustHave.filter((id) => id !== skill.id);
 																	handleInputChange(idx, 'mustHave', newSkills);
 																}}
 																className="accent-[#ABD405]"
 															/>
-															<span className="text-gray-300">{skill}</span>
+															<span className="text-gray-300">{skill.name}</span>
 														</label>
 													))}
 												</div>
@@ -365,7 +393,10 @@ function Match() {
 												onClick={() => setOpenDropdown((prev) => ({ ...prev, [idx + '-nice']: !prev[idx + '-nice'] }))}
 											>
 												{input.niceToHave.length > 0
-													? input.niceToHave.join(", ")
+													? input.niceToHave.map(id => {
+														const skill = skillsList[idx]?.niceToHave.find(s => s.id === id);
+														return skill?.name || '';
+													}).filter(name => name !== '').join(", ")
 													: "Select nice to have skills"}
 											</button>
 											{openDropdown[idx + '-nice'] && (
@@ -378,21 +409,21 @@ function Match() {
 														className="w-full px-2 py-1 border-b border-[#333] mb-2 bg-[#2a2a2a] text-white placeholder-gray-500"
 													/>
 													{skillsList[idx].niceToHave.filter(skill =>
-														skill.toLowerCase().includes((skillSearch[idx + '-nice'] || '').toLowerCase())
-													).map((skill: string) => (
-														<label key={skill} className="flex items-center gap-2 px-2 py-1 hover:bg-[#333] cursor-pointer">
+														skill.name.toLowerCase().includes((skillSearch[idx + '-nice'] || '').toLowerCase())
+													).map((skill: Skill) => (
+														<label key={skill.id} className="flex items-center gap-2 px-2 py-1 hover:bg-[#333] cursor-pointer">
 															<input
 																type="checkbox"
-																checked={(input.niceToHave as string[]).includes(skill)}
+																checked={input.niceToHave.includes(skill.id)}
 																onChange={(e) => {
 																	const newSkills = e.target.checked
-																		? [...(input.niceToHave as string[]), skill]
-																		: (input.niceToHave as string[]).filter((s) => s !== skill);
+																		? [...input.niceToHave, skill.id]
+																		: input.niceToHave.filter((id) => id !== skill.id);
 																	handleInputChange(idx, 'niceToHave', newSkills);
 																}}
 																className="accent-[#ABD405]"
 															/>
-															<span className="text-gray-300">{skill}</span>
+															<span className="text-gray-300">{skill.name}</span>
 														</label>
 													))}
 												</div>

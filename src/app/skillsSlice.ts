@@ -1,8 +1,13 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 
+export interface Skill {
+  id: number;
+  name: string;
+}
+
 export interface SkillsState {
-  mustHave: string[];
-  niceToHave: string[];
+  mustHave: Skill[];
+  niceToHave: Skill[];
   loading: boolean;
   error: string | null;
 }
@@ -14,13 +19,14 @@ const initialState: SkillsState = {
   error: null,
 };
 
-// Fetch skills from backend
+// Fetch skills from backend using skill area ID
 export const fetchSkills = createAsyncThunk(
   'skills/fetchSkills',
-  async (type: string) => {
-    const res = await fetch(`http://localhost:8000/api/v1/options/skills/${type}`);
+  async (skillAreaId: number) => {
+    const res = await fetch(`http://localhost:8000/api/v1/skills/by-discipline/${skillAreaId}/lazy?limit=200`);
     if (!res.ok) throw new Error('Failed to fetch skills');
-    const skills = await res.json(); // returns a list of strings
+    const response = await res.json();
+    const skills = response.data?.skills || []; // Extract skills from the lazy endpoint response
     return {
       mustHave: skills,
       niceToHave: skills,

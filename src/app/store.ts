@@ -4,6 +4,7 @@ import candidatesReducer from './candidatesSlice';
 import jobsReducer from './jobsSlice';
 import industriesReducer from './industriesSlice';
 import educationLevelsReducer from './educationLevelsSlice';
+import professionalDisciplinesReducer from './professionalDisciplinesSlice';
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     jobs: jobsReducer,
     industries: industriesReducer,
     educationLevels: educationLevelsReducer,
+    professionalDisciplines: professionalDisciplinesReducer,
   },
 });
 

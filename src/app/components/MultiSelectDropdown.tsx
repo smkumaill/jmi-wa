@@ -16,8 +16,8 @@ export interface MultiSelectResponse<T extends MultiSelectOption> {
 }
 
 interface MultiSelectDropdownProps<T extends MultiSelectOption> {
-  values: string[];
-  onChange: (values: string[]) => void;
+  values: (string | number)[];
+  onChange: (values: (string | number)[]) => void;
   placeholder?: string;
   className?: string;
   fetchData: (searchTerm: string, page: number) => Promise<MultiSelectResponse<T>>;
@@ -161,10 +161,10 @@ export default function MultiSelectDropdown<T extends MultiSelectOption>({
     }
   }, [isOpen]);
 
-  const handleToggleOption = (optionName: string) => {
-    const newValues = values.includes(optionName)
-      ? values.filter(v => v !== optionName)
-      : [...values, optionName];
+  const handleToggleOption = (optionId: string | number) => {
+    const newValues = values.includes(optionId)
+      ? values.filter(v => v !== optionId)
+      : [...values, optionId];
     onChange(newValues);
   };
 
@@ -175,7 +175,7 @@ export default function MultiSelectDropdown<T extends MultiSelectOption>({
   const displayText = values.length === 0 
     ? placeholder 
     : values.length === 1 
-      ? values[0] 
+      ? options.find(opt => opt.id === values[0])?.name || `${values.length} selected`
       : `${values.length} selected`;
 
   const isPlaceholder = values.length === 0;
@@ -254,12 +254,12 @@ export default function MultiSelectDropdown<T extends MultiSelectOption>({
               <>
                 {/* Options */}
                 {options.map((option, index) => {
-                  const isSelected = values.includes(option.name);
+                  const isSelected = values.includes(option.id);
                   return (
                     <button
                       key={`${option.id}-${index}`}
                       type="button"
-                      onClick={() => handleToggleOption(option.name)}
+                      onClick={() => handleToggleOption(option.id)}
                       className={`w-full text-left p-3 hover:bg-[#3a3a3a] transition-colors flex items-center space-x-3 ${
                         isSelected ? 'bg-[#ABD405] bg-opacity-20' : ''
                       }`}

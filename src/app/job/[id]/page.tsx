@@ -6,14 +6,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { fetchJobPostingById, updateJobPosting, deleteJobPosting } from '../../jobsSlice';
 import { fetchCandidates } from '../../candidatesSlice';
-import { fetchSkills } from '../../skillsSlice';
+import { fetchSkills, Skill } from '../../skillsSlice';
 
 interface SkillArea {
   id: string;
-  area: string;
+  areaId: string | number;
+  areaName: string;
   years: number;
-  mustHaveSkills: string[];
-  niceToHaveSkills: string[];
+  mustHaveSkills: (string | number)[];
+  niceToHaveSkills: (string | number)[];
 }
 
 export default function JobDetail() {
@@ -68,7 +69,8 @@ export default function JobDetail() {
       if (selectedJob.skill_requirements && selectedJob.skill_requirements.length > 0) {
         const convertedSkillAreas = selectedJob.skill_requirements.map((skill: any, index: number) => ({
           id: (index + 1).toString(),
-          area: skill.skill_area || skill.skillArea || 'Marketing Communication',
+          areaId: skill.skill_area_id || 1,
+          areaName: skill.skill_area || skill.skillArea || 'Marketing Communication',
           years: skill.years || 1,
           mustHaveSkills: skill.must_have_skills || [],
           niceToHaveSkills: skill.nice_to_have_skills || []
@@ -77,7 +79,8 @@ export default function JobDetail() {
       } else {
         setSkillAreas([{
           id: '1',
-          area: 'Marketing Communication',
+          areaId: 1,
+          areaName: 'Marketing Communication',
           years: 1,
           mustHaveSkills: [],
           niceToHaveSkills: []
@@ -94,7 +97,7 @@ export default function JobDetail() {
     setIsEditing(true);
     // Fetch skills for the first skill area
     if (skillAreas.length > 0) {
-      dispatch(fetchSkills(skillAreas[0].area) as any);
+      dispatch(fetchSkills(skillAreas[0].areaId as number) as any);
     }
   };
 
@@ -120,7 +123,8 @@ export default function JobDetail() {
     
     // Convert skillAreas to the format expected by the API
     const skill_requirements = skillAreas.map(area => ({
-      skillArea: area.area,
+      skillAreaId: area.areaId,
+      skillArea: area.areaName,
       years: area.years,
       must_have_skills: area.mustHaveSkills,
       nice_to_have_skills: area.niceToHaveSkills
@@ -193,11 +197,22 @@ export default function JobDetail() {
   };
 
   const handleSkillAreaChange = (index: number, field: string, value: any) => {
-    setSkillAreas(prev => prev.map((area, i) => 
-      i === index ? { ...area, [field]: value } : area
-    ));
+    setSkillAreas(prev => prev.map((area, i) => {
+      if (i === index) {
+        if (field === 'areaId') {
+          const selectedArea = skillAreaOptions.find(opt => opt.id === value);
+          return { 
+            ...area, 
+            areaId: value,
+            areaName: selectedArea?.name || 'Marketing Communication'
+          };
+        }
+        return { ...area, [field]: value };
+      }
+      return area;
+    }));
     
-    if (field === 'area') {
+    if (field === 'areaId') {
       dispatch(fetchSkills(value) as any);
     }
   };
@@ -205,7 +220,8 @@ export default function JobDetail() {
   const addSkillArea = () => {
     setSkillAreas(prev => [...prev, {
       id: Date.now().toString(),
-      area: 'Marketing Communication',
+      areaId: 1,
+      areaName: 'Marketing Communication',
       years: 1,
       mustHaveSkills: [],
       niceToHaveSkills: []
@@ -218,13 +234,13 @@ export default function JobDetail() {
     }
   };
 
-  const toggleSkillSelection = (areaIndex: number, skillType: 'mustHaveSkills' | 'niceToHaveSkills', skill: string) => {
+  const toggleSkillSelection = (areaIndex: number, skillType: 'mustHaveSkills' | 'niceToHaveSkills', skillId: number) => {
     setSkillAreas(prev => prev.map((area, i) => {
       if (i === areaIndex) {
         const currentSkills = area[skillType];
-        const updatedSkills = currentSkills.includes(skill)
-          ? currentSkills.filter(s => s !== skill)
-          : [...currentSkills, skill];
+        const updatedSkills = currentSkills.includes(skillId)
+          ? currentSkills.filter(id => id !== skillId)
+          : [...currentSkills, skillId];
         return { ...area, [skillType]: updatedSkills };
       }
       return area;
@@ -238,7 +254,12 @@ export default function JobDetail() {
     }));
   };
 
-  const skillAreaOptions = ['Marketing Communication', 'Sales', 'Marketing', 'Communication'];
+  const skillAreaOptions = [
+    { id: 1, name: 'Marketing Communication' },
+    { id: 2, name: 'Sales' },
+    { id: 3, name: 'Marketing' },
+    { id: 4, name: 'Communication' }
+  ];
   const currentSkills = mustHave || [];
 
   if (loading) {
@@ -462,11 +483,11 @@ export default function JobDetail() {
                             <label className="block text-sm font-medium mb-2 text-gray-300">Skill Area</label>
                             <select
                               className="w-full p-2 border border-[#333] rounded-md focus:ring-2 focus:ring-[#ABD405] focus:border-[#ABD405] bg-[#333] text-white"
-                              value={skillArea.area}
-                              onChange={(e) => handleSkillAreaChange(index, 'area', e.target.value)}
+                              value={skillArea.areaId}
+                              onChange={(e) => handleSkillAreaChange(index, 'areaId', parseInt(e.target.value))}
                             >
                               {skillAreaOptions.map(option => (
-                                <option key={option} value={option}>{option}</option>
+                                <option key={option.id} value={option.id}>{option.name}</option>
                               ))}
                             </select>
                           </div>
@@ -502,15 +523,15 @@ export default function JobDetail() {
                             </button>
                             {openDropdowns[`mustHave-${index}`] && !skillsLoading && (
                               <div className="absolute z-10 w-full mt-1 bg-[#333] border border-[#333] rounded-md shadow-lg max-h-48 overflow-y-auto">
-                                {currentSkills.map((skill: string) => (
-                                  <label key={skill} className="flex items-center p-2 hover:bg-[#2a2a2a] cursor-pointer">
+                                {currentSkills.map((skill: Skill) => (
+                                  <label key={skill.id} className="flex items-center p-2 hover:bg-[#2a2a2a] cursor-pointer">
                                     <input
                                       type="checkbox"
-                                      checked={skillArea.mustHaveSkills.includes(skill)}
-                                      onChange={() => toggleSkillSelection(index, 'mustHaveSkills', skill)}
+                                      checked={skillArea.mustHaveSkills.includes(skill.id)}
+                                      onChange={() => toggleSkillSelection(index, 'mustHaveSkills', skill.id)}
                                       className="mr-2 accent-[#ABD405]"
                                     />
-                                    <span className="text-gray-300">{skill}</span>
+                                    <span className="text-gray-300">{skill.name}</span>
                                   </label>
                                 ))}
                               </div>
@@ -538,15 +559,15 @@ export default function JobDetail() {
                             </button>
                             {openDropdowns[`niceToHave-${index}`] && !skillsLoading && (
                               <div className="absolute z-10 w-full mt-1 bg-[#333] border border-[#333] rounded-md shadow-lg max-h-48 overflow-y-auto">
-                                {currentSkills.map((skill: string) => (
-                                  <label key={skill} className="flex items-center p-2 hover:bg-[#2a2a2a] cursor-pointer">
+                                {currentSkills.map((skill: Skill) => (
+                                  <label key={skill.id} className="flex items-center p-2 hover:bg-[#2a2a2a] cursor-pointer">
                                     <input
                                       type="checkbox"
-                                      checked={skillArea.niceToHaveSkills.includes(skill)}
-                                      onChange={() => toggleSkillSelection(index, 'niceToHaveSkills', skill)}
+                                      checked={skillArea.niceToHaveSkills.includes(skill.id)}
+                                      onChange={() => toggleSkillSelection(index, 'niceToHaveSkills', skill.id)}
                                       className="mr-2 accent-[#ABD405]"
                                     />
-                                    <span className="text-gray-300">{skill}</span>
+                                    <span className="text-gray-300">{skill.name}</span>
                                   </label>
                                 ))}
                               </div>
